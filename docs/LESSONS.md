@@ -69,3 +69,8 @@
 - What: in Imposter, Night Village and Draw it, the seat of the player whose turn it was jumped up and to the left by half its own size. In Paranoia it landed on top of the bottle.
 - Root cause: seats are centred with Tailwind's `-translate-x-1/2 -translate-y-1/2`, which in Tailwind 4 set the `translate` property. The turn highlight set `transform: translate(-50%, -50%) scale(1.12)`, so the seat was moved twice.
 - Prevention: on an element positioned with Tailwind's translate, scale or rotate utilities, change it with the matching property (`scale`, `rotate`, `translate`), never with a `transform` that repeats the move.
+
+## The lockfile pointed at an internal registry
+- What: `bun.lock` on the Short Fuse branch resolved every package through a company registry proxy instead of public npm, so installs outside that network would fail and the internal hostname sat in a public repo.
+- Root cause: `wordlist-english` was added with a plain `bun add` on a machine whose user-level npm config points at the internal registry. Bun then wrote that registry's tarball URL for all 328 packages.
+- Prevention: add and install packages with `--registry https://registry.npmjs.org`. Before pushing a lockfile change, check the diff only touches the packages you changed and has no registry URLs in it.
