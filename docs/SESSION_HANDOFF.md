@@ -1,6 +1,20 @@
 # Session handoff
 
-Branch: `party-games` (from `main`). Not committed or pushed yet.
+Branch: `admin-games` (from `main`). Not committed or pushed yet.
+
+## Done on this branch
+- Admin site has a Games page (`apps/admin/app/games`): every live table, private ones too, with players and status, and "Show ended too" for the latest 200 of any status. Each live table has an End game button.
+- Ending goes over Postgres LISTEN/NOTIFY (`packages/data/signals.ts`), because the admin app and the game server are separate processes that only share the database. The game server listens (`server.ts`) and calls `rooms.adminEnd`. The admin action waits up to 3s for the room to close and shows an error if it doesn't.
+- A room that is live in the database but not held by the game server (left by a failed save) is closed straight in the database.
+- `ConfirmButton` (`apps/admin/components/confirm-button.tsx`) is the shared ask-first button; `BanButton` uses it.
+
+## Open
+- Banning a user doesn't drop a WebSocket they already have open: the ban is only checked when the socket connects.
+- The pool in `packages/data/client.ts` has no `error` handler, so a dropped idle connection is logged as an uncaught exception.
+- `rooms.ts` is over the 500-line limit (was 522 before this branch).
+- The admin has no kick-one-player, edit-settings or delete-history controls yet.
+
+## Earlier: party-games
 
 ## Done on this branch
 - Two new games next to Wildcard: Imposter and Night Village. Engines in `apps/game/game/imposter.ts` and `village.ts`, shared bits in `party-core.ts`, client-safe names/options/views in `party-meta.ts`, dispatch in `party.ts`. Bots play both.
