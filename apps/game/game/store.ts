@@ -60,6 +60,14 @@ export function loadLiveRooms() {
   return db.select().from(room).where(inArray(room.status, ["lobby", "playing"])).limit(1000);
 }
 
+/** Close a room that is live in the database but no longer held by the game server. */
+export function closeRoom(code: string) {
+  return retry(() =>
+    db.update(room).set({ status: "abandoned", finishedAt: new Date(), updatedAt: new Date() })
+      .where(and(eq(room.code, code), inArray(room.status, ["lobby", "playing"]))),
+  );
+}
+
 export async function codeTaken(code: string) {
   const rows = await db.select({ code: room.code }).from(room).where(eq(room.code, code)).limit(1);
   return rows.length > 0;
