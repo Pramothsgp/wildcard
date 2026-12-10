@@ -9,6 +9,7 @@ import { themeOf } from "@/game/themes";
 import { send, useSocket, useSocketStatus } from "@/lib/socket";
 import { ActionBar, Btn, LobbyPanel, Modal, RoundModal, SidePanel, TopBar } from "./hud";
 import { DrawGame } from "./draw-game";
+import { FuseGame } from "./fuse-game";
 import { ImposterGame } from "./imposter-game";
 import { ParanoiaGame } from "./paranoia-game";
 import { sketchFeed } from "./sketch-paint";
@@ -116,7 +117,7 @@ export function GameClient({ code, kind }: { code: string; kind: GameKind }) {
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-[#0a0705] text-white select-none">
-      {room.kind === "wildcard" ? <Table room={room} onPlay={onPlay} onDraw={onDraw} /> : room.kind === "imposter" ? <ImposterGame room={room} /> : room.kind === "draw" ? <DrawGame room={room} /> : room.kind === "paranoia" ? <ParanoiaGame room={room} /> : <VillageGame room={room} />}
+      {room.kind === "wildcard" ? <Table room={room} onPlay={onPlay} onDraw={onDraw} /> : room.kind === "imposter" ? <ImposterGame room={room} /> : room.kind === "draw" ? <DrawGame room={room} /> : room.kind === "paranoia" ? <ParanoiaGame room={room} /> : room.kind === "fuse" ? <FuseGame room={room} /> : <VillageGame room={room} />}
       <TopBar room={room} status={status} onRules={() => setRules(true)} />
       <SidePanel room={room} />
       {room.status === "lobby" && <LobbyPanel room={room} onRules={() => setRules(true)} />}

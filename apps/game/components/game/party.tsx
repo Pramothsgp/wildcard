@@ -1,5 +1,5 @@
 "use client";
-// Pieces shared by the party games (Imposter, Night Village, Draw it, Paranoia): the panel, timer, phase steps, text moves,
+// Pieces shared by the party games (Imposter, Night Village, Draw it, Paranoia, Short Fuse): the panel, timer, phase steps, text moves,
 // the round result, and the lobby options and rules.
 import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
@@ -49,11 +49,13 @@ export function PartyOptions({ room, host, onChange }: { room: RoomView; host: b
           {o.style === "relay" && <RelayOptions room={room} host={host} onChange={onChange} />}
         </>
       )}
+      {room.kind === "fuse" && select("Lives", o.laps, range(1, 3), "laps", "Bombs you can take before you are out.")}
       {room.kind === "paranoia"
         ? select("Spins each", o.rounds, range(1, 10), "rounds", "How many times each player spins the bottle.")
         : select("Rounds", o.rounds, range(1, 10), "rounds", room.kind === "draw" ? "Each player (classic) or team (relay) gets a word per round." : "Rounds in the match.")}
       {room.kind === "draw"
         ? select("Seconds per drawer", o.seconds, range(10, 120, 10), "seconds", o.style === "relay" ? "Each drawer's turn with the pen." : "Classic drawers get three times this.")
+        : room.kind === "fuse" ? select("Longest fuse (seconds)", o.seconds, range(10, 120, 10), "seconds", "Each bomb burns for between half of this and all of it.")
         : room.kind === "paranoia" ? select("Seconds per step", o.seconds, range(10, 120, 10), "seconds", "Asking and answering get twice this.")
         : select(room.kind === "imposter" ? "Seconds per clue" : "Seconds per night", o.seconds, range(10, 120, 10), "seconds", "Voting gets three times this.")}
     </div>

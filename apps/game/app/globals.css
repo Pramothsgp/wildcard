@@ -93,6 +93,16 @@
 
 .stage-paranoia { background: radial-gradient(ellipse 80% 70% at 50% 30%, #0f3b36 0%, #071a1c 55%, #030708 100%); transition: background 1s; }
 .stage-paranoia.is-tense { background: radial-gradient(ellipse 80% 70% at 50% 30%, #3b2a0f 0%, #1c1207 55%, #080503 100%); }
+.stage-fuse { background: radial-gradient(ellipse 80% 70% at 50% 30%, #2a1408 0%, #140a06 55%, #050302 100%); transition: background 1s; }
+.stage-fuse.is-tense { background: radial-gradient(ellipse 80% 70% at 50% 30%, #3d1608 0%, #1c0a06 55%, #080302 100%); }
+.bomb { background: radial-gradient(circle at 35% 30%, #5b5f6b 0%, #23252c 45%, #0b0c0f 100%); box-shadow: 0 10px 30px rgb(0 0 0 / 0.6), inset 0 -6px 14px rgb(0 0 0 / 0.5); }
+.bomb.is-lit { animation: tick 1s ease-in-out infinite; }
+.bomb-cap { background: #3a3d46; }
+.spark { background: radial-gradient(circle, #fff7c2 0%, #fbbf24 40%, rgb(249 115 22 / 0) 70%); animation: spark 0.35s steps(2) infinite; }
+.boom { background: radial-gradient(circle, rgb(255 244 200 / 0.95) 0%, rgb(251 146 60 / 0.7) 35%, rgb(239 68 68 / 0) 70%); animation: boom 0.9s ease-out forwards; pointer-events: none; }
+@keyframes tick { 50% { scale: 1.05; } }
+@keyframes spark { 50% { scale: 1.6; opacity: 0.6; } }
+@keyframes boom { from { opacity: 1; transform: translate(-50%, -50%) scale(0.2); } to { opacity: 0; transform: translate(-50%, -50%) scale(1.6); } }
 .bottle { transition: transform 2.6s cubic-bezier(0.15, 0.7, 0.2, 1); }
 .coin { animation: coin 1.5s cubic-bezier(0.2, 0.7, 0.3, 1) both; box-shadow: 0 4px 16px rgb(0 0 0 / 0.5), inset 0 0 0 3px rgb(255 255 255 / 0.35); }
 @keyframes coin { from { transform: translateY(-40px) rotateX(1800deg); } to { transform: none; } }
@@ -133,7 +143,8 @@
 @keyframes pop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .spot, .star, .fire, .token-bubble, .token-pickable, .result-pop, .role-card, .coin, .after-coin { animation: none; }
+  .spot, .star, .fire, .token-bubble, .token-pickable, .result-pop, .role-card, .coin, .after-coin, .bomb.is-lit, .spark { animation: none; }
+  .boom { display: none; }
   .bottle { transition: none; }
   .stage-banner { display: none; }
   .seat-tag { transition: none; }
