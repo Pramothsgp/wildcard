@@ -4,7 +4,7 @@
 import { randomInt } from "node:crypto";
 import { type GameEvent, shuffle } from "./engine.ts";
 import { type Base, type BotMove, closeRound, fail, newBase, norm, pickOne, seatOf } from "./party-core.ts";
-import { DRAW_WORDS, type Level } from "./draw-words.ts";
+import { DRAW_WORDS, type Level, PLAIN } from "./draw-words.ts";
 import { type DrawStyle, type DrawView, PACKS, type PackId, type PartyAction, type PartyOpts, TEAMS } from "./party-meta.ts";
 import { WORDS } from "./words.ts";
 
@@ -12,6 +12,8 @@ type Choice = { word: string; level: Level; category: string };
 /** Harder words score more. */
 const LEVEL_POINTS: Record<Level, number> = { easy: 0.8, medium: 1, hard: 1.3 };
 const LEVEL_OF = new Map(Object.entries(DRAW_WORDS).flatMap(([l, ws]) => ws.map((w) => [norm(w), l as Level])));
+const PLAIN_SET = new Set(PLAIN.map(norm));
+for (const w of PLAIN_SET) LEVEL_OF.set(w, "easy");
 const EVERYDAY = "Everyday things";
 
 export type DrawState = Base & {
@@ -122,11 +124,12 @@ export function start(s: DrawState, now: number): GameEvent[] {
   return [{ kind: "round", text }];
 }
 
-/** Every word the table can get: one pack's words, or (mixed) the everyday list plus every pack. */
+/** Every word the table can get: one pack's words, or (mixed) the everyday list plus every pack, without the plain words. */
 function pool(s: DrawState): Choice[] {
   const packs = s.opts.pack === "mixed" ? (Object.keys(WORDS) as PackId[]) : [s.opts.pack];
-  const themed = packs.flatMap((pack) => WORDS[pack].map((e) => ({ word: e.word, level: LEVEL_OF.get(norm(e.word)) ?? "medium", category: PACKS[pack] })));
+  let themed = packs.flatMap((pack) => WORDS[pack].map((e) => ({ word: e.word, level: LEVEL_OF.get(norm(e.word)) ?? "medium", category: PACKS[pack] })));
   if (s.opts.pack !== "mixed") return themed;
+  themed = themed.filter((c) => !PLAIN_SET.has(norm(c.word)));
   const seen = new Set(themed.map((c) => norm(c.word)));
   const everyday = Object.entries(DRAW_WORDS).flatMap(([level, ws]) => ws.filter((w) => !seen.has(norm(w))).map((word) => ({ word, level: level as Level, category: EVERYDAY })));
   return [...themed, ...everyday];

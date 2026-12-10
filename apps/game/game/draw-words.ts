@@ -1,64 +1,57 @@
-// Draw it words: everyday things that are fun to draw, by how hard they are.
-// From Google's Quick, Draw! categories (https://github.com/googlecreativelab/quickdraw-dataset),
+// Draw it words: things that are fun to draw, by how hard they are.
+// Easy and medium are from Google's Quick, Draw! categories (https://github.com/googlecreativelab/quickdraw-dataset),
 // made available by Google, Inc. under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
-// Changed: a few dropped (lines and squiggles, weapons, alcohol), some renamed, and sorted by difficulty.
-// Added: extra hard words (office moments, idioms, silly scenes, fun things, animals, food, landmarks)
-// written for this game; they are not from Quick, Draw!.
-// The themed packs in words.ts are mixed in as medium words.
+// Changed: the plain ones dropped (shapes, body parts, "Cat", "Cup"), weapons and alcohol dropped, some renamed,
+// and sorted by difficulty.
+// Hard words (office moments, idioms, silly scenes, fun things, animals, food, landmarks) are written for this game;
+// apart from a few landmarks they are not from Quick, Draw!.
+// Words from the themed packs in words.ts that are not listed here are mixed in as medium words.
 
 export type Level = "easy" | "medium" | "hard";
 
+/** Themed-pack words too plain for the Mixed pack. In their own pack they count as easy. */
+export const PLAIN = [
+  "Pizza", "Ice cream", "Mango", "Chocolate", "Coffee", "Apple", "Banana", "Bread",
+  "Broccoli", "Cake", "Carrot", "Cookie", "Donut", "Grapes", "Lollipop", "Mushroom",
+  "Onion", "Peanut", "Pear", "Potato", "Sandwich", "Steak", "Strawberry",
+  "Bee", "Ant", "Bat", "Bear", "Cat", "Cow", "Dog", "Duck",
+  "Frog", "Horse", "Lion", "Monkey", "Mouse", "Pig", "Rabbit", "Sheep",
+  "Snail", "Snake", "Spider", "Tiger",
+  "Beach", "Market", "School", "Mountain", "Barn", "Church", "Garden", "Pond",
+  "River", "Ocean",
+  "Bed", "Broom", "Candle", "Chair", "Couch", "Door", "Key", "Ladder",
+  "Light bulb", "Mug", "Pillow", "Scissors", "Sink", "Spoon", "Table", "Television",
+  "Umbrella",
+  "Airplane", "Bus", "Car", "Train", "Truck",
+];
+
 export const DRAW_WORDS: Record<Level, string[]> = {
   easy: [
-    "Ant", "Apple", "Axe", "Banana", "Baseball", "Basketball", "Beard", "Bed",
-    "Bee", "Bird", "Book", "Bread", "Bucket", "Bus", "Butterfly", "Cake",
-    "Candle", "Car", "Carrot", "Cat", "Chair", "Circle", "Clock", "Cloud",
-    "Cookie", "Crown", "Cup", "Diamond", "Dog", "Donut", "Door", "Ear",
-    "Envelope", "Eye", "Eyeglasses", "Face", "Fish", "Flower", "Foot", "Fork",
-    "Grapes", "Hammer", "Hand", "Hat", "Hexagon", "House", "Ice cream", "Key",
-    "Knife", "Ladder", "Leaf", "Light bulb", "Lightning", "Lollipop", "Moon", "Mountain",
-    "Moustache", "Mouth", "Mug", "Mushroom", "Nail", "Nose", "Octagon", "Pants",
-    "Pear", "Pencil", "Pizza", "Rain", "Rainbow", "Sailboat", "Scissors", "Shoe",
-    "Shorts", "Smiley face", "Snail", "Snake", "Snowflake", "Snowman", "Soccer ball", "Sock",
-    "Spider", "Spoon", "Square", "Stairs", "Star", "Sun", "Sword", "Table",
-    "Tent", "Tooth", "Train", "Tree", "Triangle", "Truck", "T-shirt", "Umbrella",
-    "Wheel",
+    "Alarm clock", "Ambulance", "Backpack", "Bathtub", "Bicycle", "Birthday cake", "Bridge", "Butterfly",
+    "Cactus", "Camel", "Campfire", "Canoe", "Castle", "Crab", "Crocodile", "Crown",
+    "Dolphin", "Drums", "Elephant", "Eyeglasses", "Fire truck", "Flamingo", "Flashlight", "Frying pan",
+    "Giraffe", "Guitar", "Hamburger", "Helicopter", "Helmet", "Hospital", "Hot air balloon", "Hot dog",
+    "Jail", "Kangaroo", "Lighthouse", "Lightning", "Mailbox", "Motorbike", "Moustache", "Noodles",
+    "Octopus", "Owl", "Palm tree", "Panda", "Parachute", "Parrot", "Penguin", "Piano",
+    "Pineapple", "Police car", "Popcorn", "Popsicle", "Rainbow", "Sailboat", "School bus", "Seesaw",
+    "Shark", "Skateboard", "Skull", "Snowman", "Speedboat", "Squirrel", "Stop sign", "Suitcase",
+    "Swan", "Sword", "Teapot", "Teddy bear", "Tennis racquet", "Tent", "Toilet", "Toothbrush",
+    "Tractor", "Traffic light", "Trumpet", "Underwear", "Violin", "Watermelon", "Whale", "Zebra",
   ],
   medium: [
-    "Airplane", "Alarm clock", "Ambulance", "Arm", "Backpack", "Barn", "Baseball bat", "Basket",
-    "Bat", "Bathtub", "Beach", "Bear", "Belt", "Bench", "Bicycle", "Birthday cake",
-    "Blueberry", "Bridge", "Broccoli", "Broom", "Bush", "Cactus", "Camel", "Campfire",
-    "Canoe", "Castle", "Church", "Coffee cup", "Couch", "Cow", "Crab", "Crocodile",
-    "Dolphin", "Drums", "Duck", "Elephant", "Fan", "Fence", "Finger", "Fire truck",
-    "Flamingo", "Flashlight", "Frog", "Frying pan", "Garden", "Giraffe", "Golf club", "Grass",
-    "Guitar", "Hamburger", "Helicopter", "Helmet", "Hockey stick", "Horse", "Hospital", "Hot air balloon",
-    "Hot dog", "Jacket", "Jail", "Kangaroo", "Leg", "Lighthouse", "Lion", "Mailbox",
-    "Monkey", "Motorbike", "Mouse", "Ocean", "Octopus", "Onion", "Oven", "Owl",
-    "Palm tree", "Panda", "Parachute", "Parrot", "Peas", "Penguin", "Piano", "Pickup truck",
-    "Pig", "Pillow", "Pineapple", "Police car", "Pond", "Pool", "Popsicle", "Potato",
-    "Rabbit", "Rake", "River", "Sandwich", "Saw", "School bus", "Seesaw", "Shark",
-    "Sheep", "Shovel", "Sink", "Skateboard", "Skull", "Speedboat", "Squirrel", "Steak",
-    "Stop sign", "Strawberry", "Suitcase", "Swan", "Sweater", "Teapot", "Teddy bear", "Tennis racquet",
-    "Tiger", "Toe", "Toilet", "Toothbrush", "Tractor", "Traffic light", "Trumpet", "Underwear",
-    "Van", "Vase", "Violin", "Watermelon", "Whale", "Zebra",
+    "Aircraft carrier", "Angel", "Anvil", "Binoculars", "Boomerang", "Bowtie", "Brain", "Bulldozer",
+    "Calculator", "Camera", "Cannon", "Ceiling fan", "Cello", "Chandelier", "Clarinet", "Compass",
+    "Cruise ship", "Dishwasher", "Diving board", "Dragon", "Drill", "Dumbbell", "Fire hydrant", "Fireplace",
+    "Flip flops", "Floor lamp", "Flying saucer", "Garden hose", "Goatee", "Harp", "Headphones", "Hedgehog",
+    "Hockey puck", "Hot tub", "Hourglass", "House plant", "Hurricane", "Keyboard", "Lantern", "Laptop",
+    "Lipstick", "Lobster", "Megaphone", "Mermaid", "Microphone", "Microwave", "Mosquito", "Paintbrush",
+    "Paint can", "Paper clip", "Passport", "Picture frame", "Pliers", "Postcard", "Power outlet", "Raccoon",
+    "Remote control", "Rhinoceros", "Roller coaster", "Rollerskates", "Saxophone", "Scorpion", "Screwdriver", "Sea turtle",
+    "Skyscraper", "Sleeping bag", "Snorkel", "Spreadsheet", "Stethoscope", "Stitches", "Streetlight", "Submarine",
+    "Swing set", "Toaster", "Toothpaste", "Tornado", "Trombone", "Washing machine", "Waterslide", "Windmill",
+    "Wristwatch", "Yoga",
   ],
   hard: [
-    "Aircraft carrier", "Angel", "Animal migration", "Anvil", "Asparagus", "Bandage", "Binoculars", "Blackberry",
-    "Boomerang", "Bottlecap", "Bowtie", "Bracelet", "Brain", "Bulldozer", "Calculator", "Calendar",
-    "Camera", "Cannon", "Ceiling fan", "Cello", "Phone", "Chandelier", "Clarinet", "Compass",
-    "Computer", "Cooler", "Crayon", "Cruise ship", "Dishwasher", "Diving board", "Dragon", "Dresser",
-    "Drill", "Dumbbell", "Elbow", "Eraser", "Feather", "Fire hydrant", "Fireplace", "Flip flops",
-    "Floor lamp", "Flying saucer", "Garden hose", "Goatee", "Harp", "Headphones", "Hedgehog", "Hockey puck",
-    "Hot tub", "Hourglass", "House plant", "Hurricane", "Keyboard", "Knee", "Lantern", "Laptop",
-    "Lipstick", "Lobster", "Map", "Marker", "Matches", "Megaphone", "Mermaid", "Microphone",
-    "Microwave", "Mosquito", "Necklace", "Paintbrush", "Paint can", "Paper clip", "Passport", "Peanut",
-    "Picture frame", "Pliers", "Postcard", "Power outlet", "Purse", "Raccoon", "Radio", "Remote control",
-    "Rhinoceros", "Roller coaster", "Rollerskates", "Saxophone", "Scorpion", "Screwdriver", "Sea turtle", "Skyscraper",
-    "Sleeping bag", "Snorkel", "Spreadsheet", "Stereo", "Stethoscope", "Stitches", "Stove", "Streetlight",
-    "String bean", "Submarine", "Swing set", "Telephone", "Television", "Eiffel Tower", "Great Wall of China", "Mona Lisa",
-    "Toaster", "Toothpaste", "Tornado", "Trombone", "Washing machine", "Waterslide", "Windmill", "Wristwatch",
-    "Yoga",
-
     // Office life: the funny moments everyone recognises
     "You're on mute", "Cat on the keyboard", "Dog on a video call", "Spilled coffee", "Printer jam", "Frozen screen", "Reply all", "Asleep at the desk",
     "Monday morning", "Stuck in the elevator", "Water cooler chat", "Paper airplane", "Office chair race", "Surprise party", "Pizza Friday", "Tangled cables",
@@ -98,5 +91,6 @@ export const DRAW_WORDS: Record<Level, string[]> = {
 
     // Landmarks
     "Statue of Liberty", "Leaning Tower of Pisa", "Pyramids", "Stonehenge", "Big Ben", "Taj Mahal", "Sphinx",
+    "Eiffel Tower", "Great Wall of China", "Mona Lisa", "Animal migration",
   ],
 };
