@@ -91,6 +91,14 @@
 .is-tense .spot { background: linear-gradient(180deg, rgb(255 120 150 / 0.28), rgb(255 120 150 / 0) 70%); }
 @keyframes sweep { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
 
+.stage-paranoia { background: radial-gradient(ellipse 80% 70% at 50% 30%, #0f3b36 0%, #071a1c 55%, #030708 100%); transition: background 1s; }
+.stage-paranoia.is-tense { background: radial-gradient(ellipse 80% 70% at 50% 30%, #3b2a0f 0%, #1c1207 55%, #080503 100%); }
+.bottle { transition: transform 2.6s cubic-bezier(0.15, 0.7, 0.2, 1); }
+.coin { animation: coin 1.5s cubic-bezier(0.2, 0.7, 0.3, 1) both; box-shadow: 0 4px 16px rgb(0 0 0 / 0.5), inset 0 0 0 3px rgb(255 255 255 / 0.35); }
+@keyframes coin { from { transform: translateY(-40px) rotateX(1800deg); } to { transform: none; } }
+/* Shown once the coin has landed. */
+.after-coin { animation: pop 0.5s 1.5s both; }
+
 .stage-village { transition: background 1.5s; }
 .stage-village.is-night { background: linear-gradient(180deg, #050b24 0%, #101a44 55%, #1b2350 100%); }
 .stage-village.is-day { background: linear-gradient(180deg, #4ea3e0 0%, #8fcbef 55%, #f3d9a6 100%); }
@@ -125,7 +133,8 @@
 @keyframes pop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .spot, .star, .fire, .token-bubble, .token-pickable, .result-pop, .role-card { animation: none; }
+  .spot, .star, .fire, .token-bubble, .token-pickable, .result-pop, .role-card, .coin, .after-coin { animation: none; }
+  .bottle { transition: none; }
   .stage-banner { display: none; }
   .seat-tag { transition: none; }
   .seat-bubble { animation: none; }
