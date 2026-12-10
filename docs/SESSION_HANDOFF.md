@@ -1,6 +1,26 @@
 # Session handoff
 
-Branch: `admin-games` (from `main`). Not committed or pushed yet.
+Branch: `paranoia-game` (from `admin-games`, so it also holds the admin commits below). Committed, not pushed.
+
+## Done on this branch
+- New game Paranoia at `/paranoia`. Engine in `apps/game/game/paranoia.ts`, suggested questions and bot answers in `paranoia-questions.ts`, screen in `components/game/paranoia-game.tsx`, tests in `paranoia.test.ts`.
+- A turn: the spinner spins the bottle, writes a secret question for whoever it points at and picks the answer type (in words, or naming a player). The answer is public. The answerer calls the coin: right keeps the question secret, wrong shows it to everyone.
+- The question never goes into the event log unless the coin reveals it, so the history page can't leak it. Only the asker's and answerer's views carry it.
+- No points. `GAMES[kind].points` is null for Paranoia, and that hides stats, achievements, the leaderboard link and page, and the Scores tab. `playParty` writes no results when the game has no champion.
+- "Rounds" means spins per player for Paranoia; turns = rounds x players. Timeouts: spin and coin call are done for the player, ask and answer skip the turn.
+- `PARTY_KINDS` in `party-meta.ts` is the list of party games; the store and the big-table test use it.
+- Shared pieces: `PartyStage` takes a `center` (the bottle), tokens carry `data-player`, `Panel` takes a `unit`, `TextMove` a `max`, and `NextButtons` is split out of `RoundEnd`.
+
+## Open
+- The name "Paranoia" is also the name of a published tabletop role-playing game. Ours is the folk party game, but nobody has checked the name with Legal.
+- Questions and answers are free text between players, limited only by length, like chat.
+- The bottle is aimed once per spin; resizing the window mid-turn leaves it slightly off until the next spin.
+- A skipped answer keeps the question secret, so a player can dodge a question by letting the clock run out.
+- `rooms.ts` (535) and `hud.tsx` (517) are over the 500-line limit.
+
+## Earlier: admin-games
+
+Branch: `admin-games` (from `main`). Committed, not pushed.
 
 ## Done on this branch
 - Admin site has a Games page (`apps/admin/app/games`): every live table, private ones too, with players and status, and "Show ended too" for the latest 200 of any status. Each live table has an End game button.
