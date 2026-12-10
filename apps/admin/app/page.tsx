@@ -1,8 +1,8 @@
-import { SignOutButton } from "@repo/auth/components";
 import { requireAdmin } from "@repo/auth/next";
 import { Badge, Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@repo/ui";
 import { headers } from "next/headers";
 import Link from "next/link";
+import { AdminHeader } from "@/components/admin-header";
 import { BanButton } from "@/components/ban-button";
 import { auth } from "@/lib/auth";
 
@@ -30,10 +30,7 @@ export default async function AdminHome({
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-4 py-10">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Users ({total})</h1>
-        <SignOutButton />
-      </div>
+      <AdminHeader title={`Users (${total})`} />
       <Table>
         <TableHeader>
           <TableRow>
