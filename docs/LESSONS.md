@@ -64,3 +64,8 @@
 - What: changing two party-game options (or two Draw it team picks) in quick succession could lose the first change.
 - Root cause: the lobby sent every option on each change, filled in from the last state the server had sent. A second change made before that state came back carried the old value of the first and overwrote it.
 - Prevention: clients send only what changed and the server merges it into the current settings (sanitizeParty falls back to the previous value per field; team picks merge per player, -1 = back to auto). Wildcard's rule toggles still send the full set, because sanitizeRules falls back to the mode's defaults rather than the current rules.
+
+## The player whose turn it was sat off-centre in the party games
+- What: in Imposter, Night Village and Draw it, the seat of the player whose turn it was jumped up and to the left by half its own size. In Paranoia it landed on top of the bottle.
+- Root cause: seats are centred with Tailwind's `-translate-x-1/2 -translate-y-1/2`, which in Tailwind 4 set the `translate` property. The turn highlight set `transform: translate(-50%, -50%) scale(1.12)`, so the seat was moved twice.
+- Prevention: on an element positioned with Tailwind's translate, scale or rotate utilities, change it with the matching property (`scale`, `rotate`, `translate`), never with a `transform` that repeats the move.
