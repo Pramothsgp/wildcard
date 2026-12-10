@@ -1,4 +1,5 @@
 import { requireSession } from "@repo/auth/next";
+import { notFound } from "next/navigation";
 import { GameNav } from "@/components/game-nav";
 import { GAMES } from "@/game/party-meta";
 import { leaderboard } from "@/game/store";
@@ -10,6 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function LeaderboardPage({ params }: { params: Promise<{ game: string }> }) {
   const session = await requireSession(auth());
   const kind = await gameParam(params);
+  if (!GAMES[kind].points) notFound();
   const rows = await leaderboard(kind, 100);
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 text-white">

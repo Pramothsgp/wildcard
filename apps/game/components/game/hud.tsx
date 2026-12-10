@@ -251,7 +251,7 @@ export function SidePanel({ room }: { room: RoomView }) {
   return (
     <aside className={`${glass} absolute right-3 top-16 z-10 flex h-[min(60dvh,460px)] w-[min(88vw,300px)] flex-col overflow-hidden`}>
       <div className="flex border-b border-white/10 text-xs font-bold">
-        {(["chat", "log", "scores"] as const).map((t) => (
+        {(["chat", "log", "scores"] as const).filter((t) => t !== "scores" || GAMES[room.kind].points).map((t) => (
           <button key={t} type="button" onClick={() => setTab(t)} className={`flex-1 px-2 py-2 capitalize ${tab === t ? "bg-white/10 text-amber-300" : "text-white/60 hover:text-white"}`}>
             {t}
           </button>
