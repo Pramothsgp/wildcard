@@ -1,4 +1,4 @@
-// Party games (Imposter, Night Village, Draw it, Paranoia): names, options and what the client sees.
+// Party games (Imposter, Night Village, Draw it, Paranoia, Short Fuse): names, options and what the client sees.
 // No server imports, so the browser can use it too.
 
 /** Every game seats up to this many. */
@@ -25,6 +25,10 @@ export const GAMES = {
     name: "Paranoia", blurb: "Spin the bottle and ask a secret question. Everyone hears the answer; a coin decides if they hear the question.", min: 3, max: MAX_PLAYERS,
     points: null,
   },
+  fuse: {
+    name: "Short Fuse", blurb: "A bomb with a hidden fuse goes round the table. Type a word with the letters shown to pass it on before it blows.", min: 2, max: MAX_PLAYERS,
+    points: "Every word you play scores +2. The last player standing wins the round for +50. Winning a match adds 100.",
+  },
   // `points` is how the game scores, or null for a game with no points: it then has no leaderboard or stats.
 } satisfies Record<string, { name: string; blurb: string; min: number; max: number; points: string | null }>;
 
@@ -36,7 +40,7 @@ export const gameName = (k: string) => (isGameKind(k) ? GAMES[k].name : k);
 export const kindOf = (mode: string): GameKind => (isGameKind(mode) ? mode : "wildcard");
 /** The party games: every game but Wildcard. */
 export const PARTY_KINDS = (Object.keys(GAMES) as GameKind[]).filter((k): k is PartyKind => k !== "wildcard");
-/** Each game lives under its own path: /wildcard, /imposter, /village, /draw, /paranoia. */
+/** Each game lives under its own path: /wildcard, /imposter, /village, /draw, /paranoia, /fuse. */
 export const roomPath = (kind: GameKind, code: string) => `/${kind}/room/${code}`;
 
 export const PACKS = {
@@ -58,11 +62,12 @@ export type PartyOpts = {
   pack: keyof typeof PACKS;
   /** Imposter: most imposters wanted (2 needs 6+ players, 3 needs 12+). */
   imposters: number;
-  /** Imposter: how many times round the table each player gives a clue. Draw it: turns each drawer gets per word. */
+  /** Imposter: how many times round the table each player gives a clue. Draw it: turns each drawer gets per word. Short Fuse: lives. */
   laps: number;
   /** Rounds in the match. Paranoia: how many times each player spins. */
   rounds: number;
-  /** Seconds per clue (Imposter), per night (Night Village), per drawer's turn (Draw it) or per step (Paranoia). Votes get three times this. */
+  /** Seconds per clue (Imposter), per night (Night Village), per drawer's turn (Draw it) or per step (Paranoia). Votes get three times this.
+   * Short Fuse: the longest a bomb can burn. */
   seconds: number;
   /** Draw it: how many teams in team relay (fewer if there aren't 2 players for each). */
   teams: number;
@@ -278,7 +283,25 @@ export type ParanoiaView = Common & {
   coin: CoinSide | null;
 };
 
-export type PartyView = ImposterView | VillageView | DrawView | ParanoiaView;
+export type FuseView = Common & {
+  kind: "fuse";
+  /** `ends` is always null while playing: the fuse is hidden. `turn` is who holds the bomb. */
+  phase: "play" | "reveal" | "over";
+  /** The letters the next word has to contain, in capitals. */
+  prompt: string;
+  lives: Record<string, number>;
+  maxLives: number;
+  /** The last word played, and by whom. */
+  last: { id: string; word: string } | null;
+  /** Words played this round. */
+  words: number;
+  /** Bombs that have gone off this match: when it goes up, one just did. */
+  booms: number;
+  /** Who the last bomb went off on. */
+  hit: string | null;
+};
+
+export type PartyView = ImposterView | VillageView | DrawView | ParanoiaView | FuseView;
 
 /** How to play, shown in the Rules panel. */
 export const PARTY_RULES: Record<PartyKind, { title: string; text: string }[]> = {
@@ -315,5 +338,13 @@ export const PARTY_RULES: Record<PartyKind, { title: string; text: string }[]> =
     { title: "The coin", text: "The answerer calls heads or tails and the coin is tossed. Call it right and the question stays secret for good. Call it wrong and the question is shown to the whole table." },
     { title: "Time", text: "Run out of time to spin or call and the game does it for you. Run out of time to ask or answer and the turn is skipped, with the question kept secret." },
     { title: "Length", text: "The host sets how many times each player spins. The game ends after the last spin." },
+  ],
+  fuse: [
+    { title: "Goal", text: "Be the last player standing. A bomb goes round the table and nobody can see how much fuse is left." },
+    { title: "Your turn", text: "When you hold the bomb you are shown two or three letters. Type a word that contains them, in that order and next to each other, to pass the bomb on. For TRA you could play contrast or extravagant." },
+    { title: "Words", text: "Real dictionary words of three letters or more, in British or American spelling. No names, no abbreviations, and no word that has already been played this round. A word that doesn't count costs you nothing but time." },
+    { title: "The fuse", text: "Each bomb burns for a random time, up to the longest fuse the host has set and at least half of it. It keeps burning as it is passed. Whoever is handed the bomb always gets at least five seconds." },
+    { title: "Lives", text: "If the bomb goes off while you hold it you lose a life, and a new bomb starts with the next player. Lose your last life and you are out for the round." },
+    { title: "Scoring", text: "Every word you play scores +2. The last player standing wins the round for +50. The match winner gets +100 on the leaderboard." },
   ],
 };

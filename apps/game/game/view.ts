@@ -29,7 +29,7 @@ export function viewFor(room: ViewRoom, uid: string, connected: (id: string) => 
     : party
     ? party.players.map((p, i) => ({
         id: p.id, name: p.name, bot: p.bot, auto: false, connected: p.bot || connected(p.id), count: 0, score: p.score,
-        calledUno: false, out: party.kind === "village" && party.alive[i] === false, backs: null, place: null, reveal: null, avatar: avatarOf(p.id),
+        calledUno: false, out: (party.kind === "village" && party.alive[i] === false) || (party.kind === "fuse" && party.lives[i] === 0), backs: null, place: null, reveal: null, avatar: avatarOf(p.id),
       }))
     : members.map((m) => ({ id: m.id, name: m.name, bot: m.bot, auto: false, connected: m.bot || connected(m.id), count: 0, score: 0, calledUno: false, out: false, backs: null, place: null, reveal: null, avatar: m.avatar ?? null }));
   let game: RoomView["game"] = null;
