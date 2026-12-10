@@ -78,12 +78,24 @@ function noise(c: AudioContext) {
   return src;
 }
 
-export function sound(name: SoundName, pack: Pack = "classic") {
+export const sound = (name: SoundName, pack: Pack = "classic") => playNotes(PACKS[pack][name]);
+
+/** Short Fuse: a deep thump, a crack and a rumbling tail. The same in every theme. */
+const BOOM: Note[] = [
+  { f: 0, len: 0.1, noise: true, lp: 6000, gain: 0.5 },
+  { f: 130, to: 32, len: 0.7, type: "sine", gain: 0.7 },
+  { f: 0, len: 0.5, noise: true, lp: 900, gain: 0.6 },
+  { f: 0, len: 0.5, noise: true, lp: 260, gain: 0.5, at: 0.25 },
+  { f: 70, to: 28, len: 0.9, type: "triangle", gain: 0.3, at: 0.05 },
+];
+export const boomSound = () => playNotes(BOOM);
+
+function playNotes(notes: Note[]) {
   if (muted || typeof window === "undefined") return;
   ctx ??= new AudioContext();
   const c = ctx;
   const t0 = c.currentTime;
-  for (const n of PACKS[pack][name]) {
+  for (const n of notes) {
     const t = t0 + (n.at ?? 0);
     const g = c.createGain();
     g.gain.setValueAtTime(n.gain ?? 0.12, t);
