@@ -12,7 +12,7 @@ export function GameNav({ kind, title }: { kind: GameKind; title?: string }) {
       </div>
       <nav className="flex flex-wrap gap-2">
         <Link href={`/${kind}`} className={link}>Play</Link>
-        <Link href={`/${kind}/leaderboard`} className={link}>Leaderboard</Link>
+        {GAMES[kind].points && <Link href={`/${kind}/leaderboard`} className={link}>Leaderboard</Link>}
         <Link href={`/${kind}/history`} className={link}>My games</Link>
       </nav>
     </header>

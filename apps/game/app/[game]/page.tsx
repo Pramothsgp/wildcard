@@ -26,6 +26,8 @@ export default async function GameHome({ params }: { params: Promise<{ game: str
   // Only Wildcard has in-game achievements; the other games show the two every game shares.
   const c = COPY[kind];
   const badges = (Object.keys(ACHIEVEMENTS) as AchievementId[]).filter((id) => kind === "wildcard" || id === "firstWin" || id === "matchWin");
+  // A game without points (Paranoia) has no stats, achievements or leaderboard to show.
+  const points = GAMES[kind].points;
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 text-white">
@@ -34,7 +36,7 @@ export default async function GameHome({ params }: { params: Promise<{ game: str
       <section className={`space-y-5 rounded-3xl bg-gradient-to-br p-6 ring-1 sm:p-8 ${c.look}`}>
         <div className="space-y-1">
           <p className="text-2xl font-black sm:text-3xl">{c.tagline}</p>
-          <p className="text-white/70">{GAMES[kind].min} to {GAMES[kind].max} {c.players.toLowerCase()}. {stats?.matches ? `You've played ${stats.matches} match${stats.matches > 1 ? "es" : ""}. Ready for another?` : c.firstGame}</p>
+          <p className="text-white/70">{GAMES[kind].min} to {GAMES[kind].max} {c.players.toLowerCase()}. {points && stats?.matches ? `You've played ${stats.matches} match${stats.matches > 1 ? "es" : ""}. Ready for another?` : c.firstGame}</p>
         </div>
         <ol className="grid gap-3 sm:grid-cols-3">
           {c.steps.map(([title, text], i) => (
@@ -54,7 +56,7 @@ export default async function GameHome({ params }: { params: Promise<{ game: str
         </Link>
       )}
 
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {points && <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           ["Points", stats?.points ?? 0],
           ["Matches won", stats?.matchesWon ?? 0],
@@ -66,9 +68,9 @@ export default async function GameHome({ params }: { params: Promise<{ game: str
             <p className="text-3xl font-black">{value}</p>
           </div>
         ))}
-      </section>
+      </section>}
 
-      <section aria-label="Achievements" className="rounded-2xl border border-amber-300/20 bg-white/[0.04] p-4">
+      {points && <section aria-label="Achievements" className="rounded-2xl border border-amber-300/20 bg-white/[0.04] p-4">
         <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-amber-200/80">Achievements · {badges.filter((id) => unlocked.has(id)).length}/{badges.length}</h2>
         <ul className="grid gap-2 sm:grid-cols-5">
           {badges.map((id) => {
@@ -81,11 +83,11 @@ export default async function GameHome({ params }: { params: Promise<{ game: str
             );
           })}
         </ul>
-      </section>
+      </section>}
 
       <Lobby kind={kind} userName={session.user.name} />
 
-      <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+      {points && <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-black">{c.topTitle}</h2>
           <Link href={`/${kind}/leaderboard`} className="text-sm text-amber-300 hover:underline">Full leaderboard</Link>
@@ -102,8 +104,8 @@ export default async function GameHome({ params }: { params: Promise<{ game: str
         ) : (
           <p className="text-sm text-white/50">{c.boardEmpty}</p>
         )}
-      </section>
-      <p className="text-center text-xs text-white/40">Points: {GAMES[kind].points}</p>
+      </section>}
+      <p className="text-center text-xs text-white/40">{points ? `Points: ${points}` : "No points in this game. Nobody wins, nobody loses."}</p>
     </main>
   );
 }
