@@ -1,6 +1,25 @@
 # Session handoff
 
-Branch: `paranoia-game` (from `admin-games`, so it also holds the admin commits below). Committed, not pushed.
+Branch: `short-fuse` (from `main`). Committed, not pushed.
+
+## Done on this branch
+- New game Short Fuse at `/fuse`. Engine in `apps/game/game/fuse.ts`, dictionary in `fuse-words.ts`, prompts in `fuse-prompts.ts`, screen in `components/game/fuse-game.tsx`, tests in `fuse.test.ts`.
+- A turn: the holder is shown 2 or 3 letters and types a word containing them to pass the bomb on. The bomb burns for a random time between half of "Longest fuse" and all of it, and keeps burning as it is passed; whoever is handed it gets at least 5 seconds. When it goes off the holder loses a life. Last player in wins the round.
+- The fuse is hidden: the view sends `ends: null` while playing, so no screen knows when the bomb goes off.
+- Dictionary: new dependency `wordlist-english` 1.2.1 (MIT, packages the SCOWL lists). Grades 10 to 60 in every dialect are accepted (about 79,500 words, 3 letters or more, no names). Bots play words of 7+ letters from grades 35 to 55 that every dialect shares, minus a short blocklist.
+- Options reuse existing fields: `laps` is lives, `seconds` is the longest fuse, `rounds` is rounds. A word is sent with the existing `guess` action.
+- Scoring: +2 a word, +50 for the last player in, +100 for the match on the leaderboard.
+
+## Open
+- The prompt list is fixed and was worked out once from the dictionary. Work it out again if the dictionary changes.
+- A rejected word shows as the usual red error toast, not next to the input.
+- People can type any dictionary word, rude ones included; only bots are filtered.
+- No difficulty setting: every table gets the same mix of 2- and 3-letter prompts.
+- `rooms.ts` and `hud.tsx` are still over the 500-line limit.
+
+## Earlier: paranoia-game
+
+Merged to `main` with the admin work (PR 13).
 
 ## Done on this branch
 - New game Paranoia at `/paranoia`. Engine in `apps/game/game/paranoia.ts`, suggested questions and bot answers in `paranoia-questions.ts`, screen in `components/game/paranoia-game.tsx`, tests in `paranoia.test.ts`.
