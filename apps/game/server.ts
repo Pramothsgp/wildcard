@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { fromNodeHeaders } from "better-auth/node";
 import next from "next";
 import { WebSocketServer } from "ws";
+import { onEndRequest } from "@repo/data/signals";
 import * as rooms from "./game/rooms.ts";
 import { auth } from "./lib/auth.ts";
 
@@ -15,6 +16,7 @@ const allowedOrigin = process.env.BETTER_AUTH_URL ? new URL(process.env.BETTER_A
 const app = next({ dev, dir: import.meta.dirname, hostname, port });
 await app.prepare();
 await rooms.init();
+onEndRequest(({ code, by }) => rooms.adminEnd(code, by));
 const handle = app.getRequestHandler();
 const nextUpgrade = app.getUpgradeHandler();
 const wss = new WebSocketServer({ noServer: true, maxPayload: 4096 });

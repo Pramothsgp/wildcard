@@ -93,6 +93,17 @@ export function connect(ws: WebSocket, user: { id: string; name: string }) {
 }
 setInterval(() => { for (const c of conns) Object.assign(c, { tokens: Math.min(20, c.tokens + 10), drawTokens: Math.min(60, c.drawTokens + 30) }); }, 1000).unref();
 
+/** An admin ended the table from the admin site. Works on any table, whoever is at it. */
+export function adminEnd(code: string, by: string) {
+  const room = rooms.get(code);
+  // Not held here: a row left live by a failed save. Close it in the database so it stops being listed.
+  if (!room) return void store.closeRoom(code).catch(logErr);
+  const live = room.status === "lobby" || room.status === "playing";
+  if (live) room.status = "abandoned";
+  // Already over here but still asked for: the last save failed, so save again.
+  commit(room, live ? [{ kind: "end", text: "An admin ended the game", seat: -1 }] : [], by);
+}
+
 const liveRoomOf = (userId: string) =>
   [...rooms.values()].find((r) => (r.status === "lobby" || r.status === "playing") && r.s.members.some((m) => m.id === userId && !m.left));
 
