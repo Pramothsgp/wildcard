@@ -1,7 +1,7 @@
 "use client";
 // The scene behind the party games, in place of the 3D card table: each game has its own world.
 // Imposter is a neon interrogation room with sweeping spotlights; Night Village is a hillside
-// village whose sky turns from night to day. Players sit in a ring and can be tapped to vote or pick.
+// village whose sky turns from night to day; Paranoia is a dim back room with the bottle on the table. Players sit in a ring and can be tapped to vote or pick.
 import type { ReactNode } from "react";
 import type { RoomView } from "@/game/protocol";
 import { avatarUrl } from "./avatars";
@@ -27,11 +27,13 @@ export type RingProps = {
   banner?: string | null;
 };
 
-export function PartyStage({ room, sky = "night", tense = false, ring }: { room: RoomView; sky?: Sky; tense?: boolean; ring: RingProps }) {
+/** `center` is drawn in the middle of the ring, e.g. Paranoia's bottle. */
+export function PartyStage({ room, sky = "night", tense = false, ring, center }: { room: RoomView; sky?: Sky; tense?: boolean; ring: RingProps; center?: ReactNode }) {
   const kind = room.kind;
   return (
-    <div className={`party-stage absolute inset-0 overflow-hidden ${kind === "imposter" ? "stage-imposter" : `stage-village is-${sky}`} ${tense ? "is-tense" : ""}`}>
-      {kind === "imposter" ? <Interrogation /> : <Village night={sky === "night"} />}
+    <div className={`party-stage absolute inset-0 overflow-hidden ${kind === "imposter" ? "stage-imposter" : kind === "paranoia" ? "stage-paranoia" : `stage-village is-${sky}`} ${tense ? "is-tense" : ""}`}>
+      {kind === "imposter" ? <Interrogation /> : kind === "paranoia" ? <Parlour /> : <Village night={sky === "night"} />}
+      {center}
       {ring.banner && (
         <p key={ring.banner} aria-hidden className="stage-banner pointer-events-none absolute inset-x-0 top-[22%] text-center text-5xl font-black tracking-wide text-white sm:text-7xl">
           {ring.banner}
@@ -49,6 +51,16 @@ function Interrogation() {
       <div className="spot spot-b" />
       <div className="absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 select-none text-[28vmin] font-black leading-none text-fuchsia-300/[0.06]">?</div>
       <div className="absolute left-1/2 top-[38%] h-[30vmin] w-[62vmin] -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(240,171,252,0.16),rgba(20,8,30,0.6)_60%,transparent_72%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(0,0,0,0.75)_100%)]" />
+    </div>
+  );
+}
+
+/** Paranoia: a dim back room with a round table for the bottle. */
+function Parlour() {
+  return (
+    <div aria-hidden className="absolute inset-0">
+      <div className="absolute left-1/2 top-[27%] h-[34vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(94,234,212,0.16),rgba(6,30,28,0.7)_62%,transparent_72%)] ring-1 ring-teal-200/10" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(0,0,0,0.75)_100%)]" />
     </div>
   );
@@ -144,6 +156,7 @@ function Ring({ room, pickable, picked, onPick, badge, notes, tone, status }: { 
         return (
           <li
             key={pl.id}
+            data-player={pl.id}
             className={`token absolute -translate-x-1/2 -translate-y-1/2 ${turn === pl.id ? "is-turn" : ""} ${pl.out ? "is-out" : ""} ${!pl.connected ? "opacity-60" : ""}`}
             style={{ left: `${x}%`, top: `${y}%` }}
           >

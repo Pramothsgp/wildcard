@@ -1,5 +1,5 @@
 "use client";
-// Pieces shared by the party games (Imposter, Night Village, Draw it): the panel, timer, phase steps, text moves,
+// Pieces shared by the party games (Imposter, Night Village, Draw it, Paranoia): the panel, timer, phase steps, text moves,
 // the round result, and the lobby options and rules.
 import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
@@ -49,9 +49,12 @@ export function PartyOptions({ room, host, onChange }: { room: RoomView; host: b
           {o.style === "relay" && <RelayOptions room={room} host={host} onChange={onChange} />}
         </>
       )}
-      {select("Rounds", o.rounds, range(1, 10), "rounds", room.kind === "draw" ? "Each player (classic) or team (relay) gets a word per round." : "Rounds in the match.")}
+      {room.kind === "paranoia"
+        ? select("Spins each", o.rounds, range(1, 10), "rounds", "How many times each player spins the bottle.")
+        : select("Rounds", o.rounds, range(1, 10), "rounds", room.kind === "draw" ? "Each player (classic) or team (relay) gets a word per round." : "Rounds in the match.")}
       {room.kind === "draw"
         ? select("Seconds per drawer", o.seconds, range(10, 120, 10), "seconds", o.style === "relay" ? "Each drawer's turn with the pen." : "Classic drawers get three times this.")
+        : room.kind === "paranoia" ? select("Seconds per step", o.seconds, range(10, 120, 10), "seconds", "Asking and answering get twice this.")
         : select(room.kind === "imposter" ? "Seconds per clue" : "Seconds per night", o.seconds, range(10, 120, 10), "seconds", "Voting gets three times this.")}
     </div>
   );
@@ -100,8 +103,8 @@ function Steps({ steps, at }: { steps: string[]; at: number }) {
   );
 }
 
-/** The panel at the bottom of the scene. `hot` makes it glow when it's your move. */
-export function Panel({ room, title, steps, at, timer, hot, children }: { room: RoomView; title: string; steps: string[]; at: number; timer: number | null; hot?: boolean; children: ReactNode }) {
+/** The panel at the bottom of the scene. `hot` makes it glow when it's your move. `unit` is what a round is called. */
+export function Panel({ room, title, steps, at, timer, hot, unit = "Round", children }: { room: RoomView; title: string; steps: string[]; at: number; timer: number | null; hot?: boolean; unit?: string; children: ReactNode }) {
   const p = room.party!;
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center p-3">
@@ -109,7 +112,7 @@ export function Panel({ room, title, steps, at, timer, hot, children }: { room: 
         <header className="flex flex-wrap items-center justify-between gap-2">
           <Steps steps={steps} at={at} />
           <span className="flex items-center gap-3 text-xs text-white/60">
-            Round {p.round} of {p.rounds}
+            {unit} {p.round} of {p.rounds}
             {timer !== null && <Clock ends={p.ends} total={timer} />}
           </span>
         </header>
@@ -120,23 +123,42 @@ export function Panel({ room, title, steps, at, timer, hot, children }: { room: 
   );
 }
 
-export function TextMove({ placeholder, label, hint, onSend }: { placeholder: string; label: string; hint: string; onSend: (t: string) => void }) {
+export function TextMove({ placeholder, label, hint, onSend, max = 30 }: { placeholder: string; label: string; hint: string; onSend: (t: string) => void; max?: number }) {
   const [text, setText] = useState("");
   return (
     <form className="space-y-1" onSubmit={(e) => { e.preventDefault(); if (text.trim()) { onSend(text.trim()); setText(""); } }}>
       <div className="flex gap-2">
-        <input autoFocus aria-label={placeholder} value={text} maxLength={30} onChange={(e) => setText(e.target.value)} placeholder={placeholder} className="min-w-0 flex-1 rounded-xl bg-white/10 px-3 py-2.5 text-lg outline-none focus:ring-2 focus:ring-amber-300" />
+        <input autoFocus aria-label={placeholder} value={text} maxLength={max} onChange={(e) => setText(e.target.value)} placeholder={placeholder} className="min-w-0 flex-1 rounded-xl bg-white/10 px-3 py-2.5 text-lg outline-none focus:ring-2 focus:ring-amber-300" />
         <Btn type="submit" disabled={!text.trim()}>{label}</Btn>
       </div>
-      <p className="flex justify-between text-xs text-white/50"><span>{hint}</span><span>{text.length}/30</span></p>
+      <p className="flex justify-between text-xs text-white/50"><span>{hint}</span><span>{text.length}/{max}</span></p>
     </form>
+  );
+}
+
+/** What comes after a round: the host can skip the wait, and after the last one play again. */
+export function NextButtons({ room, wait = "Next round starts in a few seconds" }: { room: RoomView; wait?: string }) {
+  const host = room.hostId === room.you;
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-2">
+      {room.party!.phase === "over" ? (
+        <>
+          <Link href={`/${room.kind}/history/${room.code}`} className="rounded-xl bg-white/10 px-4 py-2 text-sm font-bold hover:bg-white/20">Game log</Link>
+          {host ? <Btn kbd="Enter" onClick={() => send({ t: "next" })}>Play again</Btn> : <Btn variant="ghost" onClick={() => send({ t: "leave" })}>Back to the lobby</Btn>}
+        </>
+      ) : (
+        <>
+          <span className="text-xs text-white/55">{wait}</span>
+          {host && <Btn kbd="Enter" onClick={() => send({ t: "next" })}>Start it now</Btn>}
+        </>
+      )}
+    </div>
   );
 }
 
 /** End of a round: a personal headline, what happened, and everyone's points with what they just earned. */
 export function RoundEnd({ room, headline, children }: { room: RoomView; headline: string; children?: ReactNode }) {
   const p = room.party!;
-  const host = room.hostId === room.you;
   const won = p.winners.includes(room.you);
   const mine = p.gained[room.you] ?? 0;
   const over = p.phase === "over";
@@ -147,19 +169,7 @@ export function RoundEnd({ room, headline, children }: { room: RoomView; headlin
         {mine > 0 && <p className="text-lg font-black text-emerald-200">+{mine} points</p>}
       </div>
       {children}
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        {over ? (
-          <>
-            <Link href={`/${room.kind}/history/${room.code}`} className="rounded-xl bg-white/10 px-4 py-2 text-sm font-bold hover:bg-white/20">Game log</Link>
-            {host ? <Btn kbd="Enter" onClick={() => send({ t: "next" })}>Play again</Btn> : <Btn variant="ghost" onClick={() => send({ t: "leave" })}>Back to the lobby</Btn>}
-          </>
-        ) : (
-          <>
-            <span className="text-xs text-white/55">Next round starts in a few seconds</span>
-            {host && <Btn kbd="Enter" onClick={() => send({ t: "next" })}>Start it now</Btn>}
-          </>
-        )}
-      </div>
+      <NextButtons room={room} />
       <ol className="grid gap-1 text-sm sm:grid-cols-2">
         {room.players.toSorted((a, b) => b.score - a.score).map((x, i) => (
           <li key={x.id} className={`flex justify-between rounded-lg px-3 py-1.5 ${x.id === room.you ? "bg-amber-300/15" : "bg-white/5"}`}>
