@@ -9,6 +9,7 @@ Branch: `short-fuse` (from `main`). Committed, not pushed.
 - Dictionary: new dependency `wordlist-english` 1.2.1 (MIT, packages the SCOWL lists). Grades 10 to 60 in every dialect are accepted (about 79,500 words, 3 letters or more, no names). Bots play words of 7+ letters from grades 35 to 55 that every dialect shares, minus a short blocklist.
 - Options reuse existing fields: `laps` is lives, `seconds` is the longest fuse, `rounds` is rounds. A word is sent with the existing `guess` action.
 - Scoring: +2 a word, +50 for the last player in, +100 for the match on the leaderboard.
+- The blast is drawn on a canvas over the stage (`components/game/blast.ts`): flash, shockwaves, fireball, smoke, sparks, shards, embers. With it come a synthesized boom (`boomSound` in `sound.ts`), a stage shake and a jolt for the player it went off on. The new bomb sits above the canvas so smoke never hides the next letters. With reduced motion on, only the sound plays.
 
 ## Open
 - The prompt list is fixed and was worked out once from the dictionary. Work it out again if the dictionary changes.
