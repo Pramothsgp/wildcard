@@ -1,4 +1,4 @@
-// Party games (Imposter, Night Village, Draw it): names, options and what the client sees.
+// Party games (Imposter, Night Village, Draw it, Paranoia): names, options and what the client sees.
 // No server imports, so the browser can use it too.
 
 /** Every game seats up to this many. */
@@ -21,7 +21,12 @@ export const GAMES = {
     name: "Draw it", blurb: "Draw, guess, laugh. Classic drawing and guessing, or team relay where your teammates draw the word in turns.", min: 3, max: MAX_PLAYERS,
     points: "Guess the word for +50, plus up to +50 for speed (more for hard words). Classic drawers get +10 for each player who guesses. Winning a match adds 100.",
   },
-} satisfies Record<string, { name: string; blurb: string; min: number; max: number; points: string }>;
+  paranoia: {
+    name: "Paranoia", blurb: "Spin the bottle and ask a secret question. Everyone hears the answer; a coin decides if they hear the question.", min: 3, max: MAX_PLAYERS,
+    points: null,
+  },
+  // `points` is how the game scores, or null for a game with no points: it then has no leaderboard or stats.
+} satisfies Record<string, { name: string; blurb: string; min: number; max: number; points: string | null }>;
 
 export type GameKind = keyof typeof GAMES;
 export type PartyKind = Exclude<GameKind, "wildcard">;
@@ -29,7 +34,9 @@ export const isGameKind = (v: unknown): v is GameKind => typeof v === "string" &
 export const gameName = (k: string) => (isGameKind(k) ? GAMES[k].name : k);
 /** The stored room mode is a Wildcard mode, or the party game's kind. */
 export const kindOf = (mode: string): GameKind => (isGameKind(mode) ? mode : "wildcard");
-/** Each game lives under its own path: /wildcard, /imposter, /village, /draw. */
+/** The party games: every game but Wildcard. */
+export const PARTY_KINDS = (Object.keys(GAMES) as GameKind[]).filter((k): k is PartyKind => k !== "wildcard");
+/** Each game lives under its own path: /wildcard, /imposter, /village, /draw, /paranoia. */
 export const roomPath = (kind: GameKind, code: string) => `/${kind}/room/${code}`;
 
 export const PACKS = {
@@ -53,9 +60,9 @@ export type PartyOpts = {
   imposters: number;
   /** Imposter: how many times round the table each player gives a clue. Draw it: turns each drawer gets per word. */
   laps: number;
-  /** Rounds in the match. */
+  /** Rounds in the match. Paranoia: how many times each player spins. */
   rounds: number;
-  /** Seconds per clue (Imposter), per night (Night Village) or per drawer's turn (Draw it). Votes get three times this. */
+  /** Seconds per clue (Imposter), per night (Night Village), per drawer's turn (Draw it) or per step (Paranoia). Votes get three times this. */
   seconds: number;
   /** Draw it: how many teams in team relay (fewer if there aren't 2 players for each). */
   teams: number;
@@ -132,7 +139,14 @@ export type PartyAction =
   /** Draw it: choose one of the offered words. */
   | { type: "word"; index: number }
   /** Draw it: finish your drawing turn early and hand the pen on. */
-  | { type: "pass" };
+  | { type: "pass" }
+  /** Paranoia: spin the bottle, ask the secret question, answer it in words (`pick` names a player), call the coin. */
+  | { type: "spin" }
+  | { type: "ask"; text: string; answer: "text" | "point" }
+  | { type: "answer"; text: string }
+  | { type: "call"; side: CoinSide };
+
+export type CoinSide = "heads" | "tails";
 
 export type Role = "wolf" | "seer" | "healer" | "villager";
 export const ROLES: Record<Role, { name: string; team: "wolves" | "village"; detail: string }> = {
@@ -243,7 +257,28 @@ export type DrawView = Common & {
   turnKey: number;
 };
 
-export type PartyView = ImposterView | VillageView | DrawView;
+export type ParanoiaView = Common & {
+  kind: "paranoia";
+  /** spin: the asker spins. ask: they write the question. answer: the answerer replies. call: heads or tails. */
+  phase: "spin" | "ask" | "answer" | "call" | "reveal" | "over";
+  /** Who spins and asks this turn. */
+  asker: string;
+  /** Who the bottle points at, once it has been spun. */
+  target: string | null;
+  /** Whether the answer is in words or names a player. Null until the question is asked. */
+  answerType: "text" | "point" | null;
+  /** The question: for the asker and the answerer only, and for everyone once the coin reveals it. */
+  question: string | null;
+  /** True once the coin has shown the question to everyone. */
+  revealed: boolean;
+  /** The answer in words, or the player named. Both are public. */
+  answer: string | null;
+  pointed: string | null;
+  call: CoinSide | null;
+  coin: CoinSide | null;
+};
+
+export type PartyView = ImposterView | VillageView | DrawView | ParanoiaView;
 
 /** How to play, shown in the Rules panel. */
 export const PARTY_RULES: Record<PartyKind, { title: string; text: string }[]> = {
@@ -271,5 +306,14 @@ export const PARTY_RULES: Record<PartyKind, { title: string; text: string }[]> =
     { title: "Tools", text: "Pen, eraser, paint bucket, line, box and oval, 16 colours plus any custom colour, four brush sizes, undo, redo and clear. Drawers can hand over early with Pass." },
     { title: "Words", text: "The drawer picks from an easy, a medium and a hard word. Easy words score 0.8 times the points, hard words 1.3 times. With the Mixed pack, words come from the themed packs and a list of everyday things to draw. Many words are from Google's Quick, Draw! (quickdraw.withgoogle.com), used under CC BY 4.0." },
     { title: "Scoring", text: "Classic: guess it for +50 plus up to +50 for speed; the drawer gets +10 for each player who guesses. Team relay: when the guesser gets it, everyone on the team gets +50 plus up to +50 for speed. Then the word's level applies. The match winner gets +100 on the leaderboard." },
+  ],
+  paranoia: [
+    { title: "Goal", text: "There are no points and nobody wins. You play for the answers, and for the questions the coin gives away." },
+    { title: "Spin", text: "Players take turns to spin the bottle. Whoever it points at has to answer a question from the spinner." },
+    { title: "Ask", text: "The spinner writes a question that only the two of them can see, and chooses how it is answered: in words, or by naming a player at the table. Stuck? Tap one of the suggestions." },
+    { title: "Answer", text: "The answer is shown to everyone. Nobody else knows what was asked, which is where the paranoia comes from." },
+    { title: "The coin", text: "The answerer calls heads or tails and the coin is tossed. Call it right and the question stays secret for good. Call it wrong and the question is shown to the whole table." },
+    { title: "Time", text: "Run out of time to spin or call and the game does it for you. Run out of time to ask or answer and the turn is skipped, with the question kept secret." },
+    { title: "Length", text: "The host sets how many times each player spins. The game ends after the last spin." },
   ],
 };
