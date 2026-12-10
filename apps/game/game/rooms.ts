@@ -417,7 +417,7 @@ function scheduleParty(room: Room, p: PartyState) {
   room.deadline = p.ends;
   let delay = p.ends === null ? null : Math.max(0, p.ends - now);
   // Nobody waits out the full clock for a clue, word or drawing from someone who has gone.
-  const waiting = p.kind === "imposter" && p.phase === "clues" ? p.turn : p.kind === "draw" ? drawingNow(p).waitingOn : p.kind === "paranoia" ? waitingOn(p) : null;
+  const waiting = p.kind === "imposter" && p.phase === "clues" ? p.turn : p.kind === "draw" ? drawingNow(p).waitingOn : p.kind === "paranoia" ? waitingOn(p) : p.kind === "fuse" && p.phase === "play" ? p.turn : null;
   if (waiting !== null && !p.players[waiting].bot && !connected(room, p.players[waiting].id)) delay = Math.min(delay ?? 3000, 3000);
   const bot = botParty(p, now);
   const botDelay = bot ? Math.max(800 + randomInt(700), bot.at - now) : null;
