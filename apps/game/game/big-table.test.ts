@@ -3,7 +3,7 @@ import { cleanSettings } from "./clean.ts";
 import { createGame, startRound } from "./engine.ts";
 import { MODES } from "./modes.ts";
 import { actParty, botParty, createParty, startParty, timeoutParty } from "./party.ts";
-import { DEFAULT_PARTY, MAX_PLAYERS, type PartyKind } from "./party-meta.ts";
+import { DEFAULT_PARTY, MAX_PLAYERS, PARTY_KINDS } from "./party-meta.ts";
 
 const players = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `P${i}`, bot: true }));
 
@@ -22,7 +22,7 @@ test("Wildcard deals 25 hands and still has a draw pile", () => {
 });
 
 test("every party game plays to the end with 25 bots", () => {
-  for (const kind of ["imposter", "village", "draw"] as PartyKind[]) {
+  for (const kind of PARTY_KINDS) {
     const s = createParty(kind, players(25), { ...DEFAULT_PARTY, rounds: 1, imposters: 3, style: "relay", teams: 4 });
     startParty(s, 0);
     let now = 0;

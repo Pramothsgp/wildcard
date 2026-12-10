@@ -8,6 +8,7 @@ import { cleanAction, cleanPartyAction, cleanSettings } from "./clean.ts";
 import { GameError, type GameEvent, type GameState, act, createGame, startRound } from "./engine.ts";
 import { MODES, ruleChanges } from "./modes.ts";
 import { drawingNow } from "./draw.ts";
+import { waitingOn } from "./paranoia.ts";
 import { type PartyState, actParty, botParty, createParty, startParty, timeoutParty } from "./party.ts";
 import { DEFAULT_PARTY, GAMES } from "./party-meta.ts";
 import { AVATARS, REACTIONS, REACTION_MS } from "./help.ts";
@@ -301,7 +302,8 @@ function playParty(room: Room, actorId: string, step: () => GameEvent[]) {
   }
   if (events.some((e) => e.kind === "matchOver")) {
     room.status = "finished";
-    p.players.forEach((x, i) => human(i) && results.push({ roomCode: room.code, round: 0, userId: x.id, points: i === p.champ ? 100 : 0, won: i === p.champ }));
+    // No champion means a game without points (Paranoia): it leaves nothing on the leaderboard.
+    if (p.champ !== null) p.players.forEach((x, i) => human(i) && results.push({ roomCode: room.code, round: 0, userId: x.id, points: i === p.champ ? 100 : 0, won: i === p.champ }));
   }
   commit(room, events, actorId, results);
 }
@@ -415,7 +417,7 @@ function scheduleParty(room: Room, p: PartyState) {
   room.deadline = p.ends;
   let delay = p.ends === null ? null : Math.max(0, p.ends - now);
   // Nobody waits out the full clock for a clue, word or drawing from someone who has gone.
-  const waiting = p.kind === "imposter" && p.phase === "clues" ? p.turn : p.kind === "draw" ? drawingNow(p).waitingOn : null;
+  const waiting = p.kind === "imposter" && p.phase === "clues" ? p.turn : p.kind === "draw" ? drawingNow(p).waitingOn : p.kind === "paranoia" ? waitingOn(p) : null;
   if (waiting !== null && !p.players[waiting].bot && !connected(room, p.players[waiting].id)) delay = Math.min(delay ?? 3000, 3000);
   const bot = botParty(p, now);
   const botDelay = bot ? Math.max(800 + randomInt(700), bot.at - now) : null;

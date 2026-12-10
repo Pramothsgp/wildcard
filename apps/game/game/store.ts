@@ -2,10 +2,10 @@
 import { db } from "@repo/data";
 import { gameEvent, result, room, roomMember, user } from "@repo/data/schema";
 import { and, asc, desc, eq, inArray, isNull, notInArray, sql } from "drizzle-orm";
-import type { GameKind } from "./party-meta.ts";
+import { type GameKind, PARTY_KINDS } from "./party-meta.ts";
 
 /** Rooms of one game. Wildcard rooms store their mode (classic, flip...); party rooms store their kind. */
-const ofKind = (kind: GameKind) => (kind === "wildcard" ? notInArray(room.mode, ["imposter", "village", "draw"]) : eq(room.mode, kind));
+const ofKind = (kind: GameKind) => (kind === "wildcard" ? notInArray(room.mode, PARTY_KINDS) : eq(room.mode, kind));
 
 export type RoomRow = typeof room.$inferInsert;
 export type EventRow = Omit<typeof gameEvent.$inferInsert, "id" | "createdAt">;

@@ -54,8 +54,18 @@ export function cleanPartyAction(a: unknown): PartyAction {
     case "word":
       if (typeof o.index === "number" && Number.isInteger(o.index)) return { type: "word", index: o.index };
       break;
-    case "pass":
-      return { type: "pass" };
+    case "pass": case "spin":
+      return { type: o.type };
+    case "ask":
+      // Longer than a clue: the engine trims it to its own limit.
+      if (typeof o.text === "string" && (o.answer === "text" || o.answer === "point")) return { type: "ask", text: o.text.slice(0, 200), answer: o.answer };
+      break;
+    case "answer":
+      if (typeof o.text === "string") return { type: "answer", text: o.text.slice(0, 200) };
+      break;
+    case "call":
+      if (o.side === "heads" || o.side === "tails") return { type: "call", side: o.side };
+      break;
   }
   throw new GameError("Bad action");
 }
