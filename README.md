@@ -44,6 +44,7 @@ Three multiplayer games, WebSocket play, Postgres for everything. The home page 
 - `/wildcard`: a 3D shedding card game on a Three.js table.
 - `/imposter`: everyone but the imposter knows the secret word. Clue laps, a vote, then the imposter's last guess (`game/imposter.ts`, words in `game/words.ts`).
 - `/village` (Night Village): hidden roles. Wolves, a seer and a healer act at night; everyone votes by day (`game/village.ts`).
+- `/paranoia`: spin the bottle and ask whoever it points at a secret question. The answer is public; a coin toss decides whether the question is too. No points, so no leaderboard (`game/paranoia.ts`).
 
 Each game has `/<game>/room/<code>`, `/<game>/leaderboard` and `/<game>/history`. Old `/room/<code>` links redirect to the right game. Every game seats up to 20; big Wildcard tables shuffle in extra decks.
 
