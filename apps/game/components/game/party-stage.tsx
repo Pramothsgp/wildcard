@@ -1,7 +1,7 @@
 "use client";
 // The scene behind the party games, in place of the 3D card table: each game has its own world.
 // Imposter is a neon interrogation room with sweeping spotlights; Night Village is a hillside
-// village whose sky turns from night to day; Paranoia is a dim back room with the bottle on the table. Players sit in a ring and can be tapped to vote or pick.
+// village whose sky turns from night to day; Paranoia and Short Fuse are a dim back room with the bottle or the bomb on the table. Players sit in a ring and can be tapped to vote or pick.
 import type { ReactNode } from "react";
 import type { RoomView } from "@/game/protocol";
 import { avatarUrl } from "./avatars";
@@ -31,8 +31,8 @@ export type RingProps = {
 export function PartyStage({ room, sky = "night", tense = false, ring, center }: { room: RoomView; sky?: Sky; tense?: boolean; ring: RingProps; center?: ReactNode }) {
   const kind = room.kind;
   return (
-    <div className={`party-stage absolute inset-0 overflow-hidden ${kind === "imposter" ? "stage-imposter" : kind === "paranoia" ? "stage-paranoia" : `stage-village is-${sky}`} ${tense ? "is-tense" : ""}`}>
-      {kind === "imposter" ? <Interrogation /> : kind === "paranoia" ? <Parlour /> : <Village night={sky === "night"} />}
+    <div className={`party-stage absolute inset-0 overflow-hidden ${kind === "imposter" ? "stage-imposter" : kind === "paranoia" ? "stage-paranoia" : kind === "fuse" ? "stage-fuse" : `stage-village is-${sky}`} ${tense ? "is-tense" : ""}`}>
+      {kind === "imposter" ? <Interrogation /> : kind === "paranoia" ? <Parlour glow="rgba(94,234,212,0.16)" /> : kind === "fuse" ? <Parlour glow="rgba(251,146,60,0.18)" /> : <Village night={sky === "night"} />}
       {center}
       {ring.banner && (
         <p key={ring.banner} aria-hidden className="stage-banner pointer-events-none absolute inset-x-0 top-[22%] text-center text-5xl font-black tracking-wide text-white sm:text-7xl">
@@ -56,11 +56,11 @@ function Interrogation() {
   );
 }
 
-/** Paranoia: a dim back room with a round table for the bottle. */
-function Parlour() {
+/** Paranoia and Short Fuse: a dim back room with a round table for the bottle or the bomb. */
+function Parlour({ glow }: { glow: string }) {
   return (
     <div aria-hidden className="absolute inset-0">
-      <div className="absolute left-1/2 top-[27%] h-[34vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(94,234,212,0.16),rgba(6,30,28,0.7)_62%,transparent_72%)] ring-1 ring-teal-200/10" />
+      <div className="absolute left-1/2 top-[27%] h-[34vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-[50%] ring-1 ring-white/10" style={{ background: `radial-gradient(ellipse at center, ${glow}, rgba(0,0,0,0.55) 62%, transparent 72%)` }} />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(0,0,0,0.75)_100%)]" />
     </div>
   );
